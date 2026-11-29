@@ -51,6 +51,7 @@ export default function RecommendedResources() {
     const [error, setError] = useState(false);
     const [cohortUnavailable, setCohortUnavailable] = useState(false);
     const progression = getAcademicProgression(profile);
+    const promotionYear = progression.promotionYear;
 
     useEffect(() => {
         setLoading(true);
@@ -62,7 +63,6 @@ export default function RecommendedResources() {
             return undefined;
         }
 
-        const promotionYear = progression.promotionYear;
         const cohortVisitsPath = promotionYear === null
             ? null
             : `cohortResourceVisits/${profile.filiere}/${promotionYear}/${progression.semester}`;
@@ -139,7 +139,7 @@ export default function RecommendedResources() {
             unsubscribeResources();
             unsubscribeCohortVisits();
         };
-    }, [user, profile?.filiere, progression.promotionYear, progression.semester]);
+    }, [user, profile?.filiere, promotionYear, progression.semester]);
 
     if (!user || user.isAnonymous) return null;
     if (loading) return <div className="col-span-full flex justify-center py-12"><Loader2 className="animate-spin text-primary" /></div>;
