@@ -5,7 +5,6 @@ import { CheckCircle2, GraduationCap, Loader2 } from 'lucide-react';
 import { db, ref, update } from '@/lib/firebase';
 import { db as staticDb } from '@/lib/data';
 import { useDialog } from '@/context/DialogContext';
-import { useAuth } from '@/context/AuthContext';
 import { getAcademicMilestone } from '@/lib/academicProgression';
 import { downloadAcademicCertificate } from '@/lib/academicCertificate';
 import { Button } from '@/components/ui/button';
