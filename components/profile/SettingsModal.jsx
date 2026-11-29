@@ -20,6 +20,8 @@ import { uploadToImgBB } from '@/lib/uploadUtils';
 import { useDialog } from '@/context/DialogContext';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from 'next-themes';
+import { getPromotionYear } from '@/lib/academicProgression';
+import { downloadAcademicCertificate } from '@/lib/academicCertificate';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -73,11 +75,13 @@ function AccountTab({ profile, resolvedUid, onClose }) {
         lastName:  profile?.lastName  || '',
         email:     profile?.email     || '',
         photoUrl:  profile?.photoUrl  || '',
+        promotionYear: String(getPromotionYear(profile) || ''),
     });
     const [saving, setSaving]             = useState(false);
     const [avatarUploading, setAvatarUploading] = useState(false);
     const [passwordLoading, setPasswordLoading] = useState(false);
     const [passwordSent, setPasswordSent] = useState(false);
+    const [certificateLoading, setCertificateLoading] = useState(false);
 
     const avatarInputRef = useRef(null);
 
@@ -103,18 +107,44 @@ function AccountTab({ profile, resolvedUid, onClose }) {
 
     const handleSave = async () => {
         if (!resolvedUid) return;
+        const promotionYearText = String(formData.promotionYear).trim();
+        const promotionYear = Number(promotionYearText);
+        if (!/^\d{4}$/.test(promotionYearText) || !Number.isInteger(promotionYear) || promotionYear < 2000 || promotionYear > new Date().getFullYear() + 5) {
+            showWarning('Veuillez saisir une année de promotion valide.');
+            return;
+        }
         setSaving(true);
         try {
             await update(ref(db, `users/${resolvedUid}`), {
                 firstName: formData.firstName.trim(),
                 lastName:  formData.lastName.trim(),
+                promotionYear: String(promotionYear),
+                startYear: String(promotionYear),
+                ...(getStudentProgram(profile) === 'dut' && !profile?.dutPromotionYear
+                    ? { dutPromotionYear: String(getPromotionYear(profile) || promotionYear) }
+                    : {}),
                 updatedAt: Date.now(),
             });
             showSuccess("Profil mis à jour avec succès !");
-        } catch {
+        } catch (error) {
+            console.error('[Settings] Failed to update profile:', error);
             showError("Erreur lors de la mise à jour du profil.");
         } finally {
             setSaving(false);
+        }
+    };
+
+    const handleCertificateDownload = async () => {
+        setCertificateLoading(true);
+        try {
+            await downloadAcademicCertificate({
+                name: `${profile?.firstName || ''} ${profile?.lastName || ''}`.trim(),
+            });
+        } catch (error) {
+            console.error('[Settings] Failed to generate academic certificate:', error);
+            showError('Impossible de générer votre certificat. Réessayez plus tard.');
+        } finally {
+            setCertificateLoading(false);
         }
     };
 
@@ -228,6 +258,23 @@ function AccountTab({ profile, resolvedUid, onClose }) {
                     </FieldRow>
                 </div>
 
+                <div className="mt-4">
+                    <FieldRow label="Année de promotion" htmlFor="s-promotionYear">
+                        <input
+                            id="s-promotionYear"
+                            type="number"
+                            min="2000"
+                            max={new Date().getFullYear() + 5}
+                            value={formData.promotionYear}
+                            onChange={e => setFormData(p => ({ ...p, promotionYear: e.target.value }))}
+                            className="w-full px-3 py-2.5 sm:py-2 text-sm rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all bg-card"
+                        />
+                        <p className="text-[10px] text-muted-foreground mt-1">
+                            Année de référence utilisée pour calculer votre progression {getStudentProgram(profile) === 'bachelor' ? 'Bachelor' : 'DUT'}.
+                        </p>
+                    </FieldRow>
+                </div>
+
                 <div className="mt-3">
                     <FieldRow label="Email" htmlFor="s-email">
                         <input
@@ -325,6 +372,17 @@ function AccountTab({ profile, resolvedUid, onClose }) {
                         <p className="text-sm font-semibold text-foreground mt-0.5">{signupDate}</p>
                     </div>
                 </div>
+
+                {profile?.academicCertificateEligible && (
+                    <button
+                        onClick={handleCertificateDownload}
+                        disabled={certificateLoading}
+                        className="mb-3 w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-primary/20 bg-primary/5 text-primary text-sm font-semibold hover:bg-primary/10 transition-colors disabled:opacity-60"
+                    >
+                        {certificateLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                        Télécharger mon certificat commémoratif
+                    </button>
+                )}
 
                 <button
                     onClick={handleLogout}

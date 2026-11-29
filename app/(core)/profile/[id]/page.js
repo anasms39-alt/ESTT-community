@@ -14,7 +14,8 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import UnifiedDialog from '@/components/ui/UnifiedDialog';
 import { Loader2, User, Mail, GraduationCap, Calendar, Share2, Star, Edit2, X, ArrowRight, Award, Camera, Upload, ShieldCheck, Trophy, LogOut, Bug, Gem, MessageSquare, Settings } from 'lucide-react';
-import { cn, getUserLevel, resolveUidFromIdentifier } from '@/lib/utils';
+import { cn, resolveUidFromIdentifier } from '@/lib/utils';
+import { getAcademicProgression, getPromotionYear, getStudentProgram } from '@/lib/academicProgression';
 import { uploadToImgBB } from '@/lib/uploadUtils';
 import SettingsModal from '@/components/profile/SettingsModal';
 
@@ -102,7 +103,7 @@ export default function PublicProfilePage() {
                 firstName: profile.firstName || '',
                 lastName: profile.lastName || '',
                 filiere: profile.filiere || '',
-                startYear: profile.startYear || '',
+                startYear: profile.promotionYear || profile.startYear || '',
                 bannerUrl: profile.bannerUrl || '',
                 photoUrl: profile.photoUrl || ''
             });
@@ -266,7 +267,15 @@ export default function PublicProfilePage() {
         if (!currentUser || currentUser.uid !== resolvedUid) return;
         setSaving(true);
         try {
-            await update(ref(db, `users/${resolvedUid}`), { ...formData, updatedAt: Date.now() });
+            await update(ref(db, `users/${resolvedUid}`), {
+                ...formData,
+                promotionYear: String(formData.startYear),
+                program: getStudentProgram(profile),
+                ...(getStudentProgram(profile) === 'dut' && !profile?.dutPromotionYear
+                    ? { dutPromotionYear: String(getPromotionYear(profile) || formData.startYear) }
+                    : {}),
+                updatedAt: Date.now(),
+            });
             setIsEditOpen(false);
         } catch (err) {
             console.error("Error updating profile:", err);
@@ -382,7 +391,8 @@ export default function PublicProfilePage() {
         </div>
     );
 
-    const level = getUserLevel(profile?.startYear);
+    const progression = getAcademicProgression(profile);
+    const level = progression.yearLevel;
     const contributionsCount = Object.keys(profile?.contributions || {}).length;
     // isMentor is computed for potential future use
     const _isMentor = level === 2 && contributionsCount > 5;
@@ -538,7 +548,7 @@ export default function PublicProfilePage() {
                                     </p>
                                 )}
                                 <p className="text-muted-foreground text-sm mt-1">
-                                    {profile.filiere?.toUpperCase()} · {level === 1 ? 'S1/S2' : 'S3/S4'}
+                                    {profile.filiere?.toUpperCase()} · {progression.semester}
                                 </p>
                                 
                                 {isSubscribed && (
@@ -594,7 +604,7 @@ export default function PublicProfilePage() {
                                                             <Input id="filiere" value={formData.filiere} onChange={(e) => setFormData({ ...formData, filiere: e.target.value })} className="rounded-lg uppercase" />
                                                         </div>
                                                         <div className="space-y-1.5">
-                                                            <Label htmlFor="startYear">Début</Label>
+                                                            <Label htmlFor="startYear">Année de promotion</Label>
                                                             <Input id="startYear" type="number" value={formData.startYear} onChange={(e) => setFormData({ ...formData, startYear: e.target.value })} className="rounded-lg" />
                                                         </div>
                                                     </div>
@@ -728,7 +738,7 @@ export default function PublicProfilePage() {
                                 </div>
                                 <div className="flex items-center gap-3 text-sm text-muted-foreground">
                                     <GraduationCap className="w-4 h-4 text-muted-foreground shrink-0" />
-                                    <span>Promotion {profile.startYear}</span>
+                                    <span>Promotion {getPromotionYear(profile) || '—'}</span>
                                 </div>
                                 <div className="flex items-center gap-3 text-sm text-muted-foreground">
                                     <Calendar className="w-4 h-4 text-muted-foreground shrink-0" />

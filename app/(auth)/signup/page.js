@@ -21,6 +21,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, UserPlus, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
+import { getProgramForFiliere } from '@/lib/academicProgression';
 
 
 export default function SignupPage() {
@@ -125,12 +126,16 @@ export default function SignupPage() {
             const { db } = await import('@/lib/firebase');
             const { ref, set } = await import('firebase/database');
 
+            const program = getProgramForFiliere(formData.filiere);
             await set(ref(db, `users/${user.uid}`), {
                 email: formData.email.toLowerCase(),
                 firstName: formData.firstName,
                 lastName: formData.lastName,
                 filiere: formData.filiere,
                 startYear: formData.startYear,
+                promotionYear: formData.startYear,
+                program,
+                ...(program === 'dut' ? { dutPromotionYear: formData.startYear } : {}),
                 createdAt: Date.now()
             });
 
@@ -332,7 +337,7 @@ export default function SignupPage() {
                                     </Select>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="startYear">Année d&apos;entrée</Label>
+                                    <Label htmlFor="startYear">Année de promotion</Label>
                                     <Select
                                         value={formData.startYear}
                                         onValueChange={(v) => handleChange('startYear', v)}
