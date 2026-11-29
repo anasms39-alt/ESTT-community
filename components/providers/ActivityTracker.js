@@ -94,6 +94,10 @@ export default function ActivityTracker() {
             updates[`userActivity/${currentUser.uid}/pages/${pageKey}/lastVisited`] = now;
             updates[`userActivity/${currentUser.uid}/pageViews`] = increment(1);
 
+            const visitDate = new Date(now);
+            const visitDay = `${visitDate.getFullYear()}-${String(visitDate.getMonth() + 1).padStart(2, '0')}-${String(visitDate.getDate()).padStart(2, '0')}`;
+            updates[`activityCalendar/${currentUser.uid}/${visitDay}`] = increment(1);
+
             updates[`pageActivity/${pageKey}/path`] = path;
             updates[`pageActivity/${pageKey}/visits`] = increment(1);
             updates[`pageActivity/${pageKey}/lastActive`] = now;

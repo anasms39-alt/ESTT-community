@@ -291,6 +291,16 @@
       }
     },
 
+    "activityCalendar": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || root.child('users').child($uid).child('showActivityCalendar').val() != false)",
+        ".write": "auth != null && auth.uid == $uid",
+        "$date": {
+          ".validate": "newData.isNumber() && newData.val() >= 1"
+        }
+      }
+    },
+
     "cohortResourceVisits": {
       "$filiere": {
         "$promotionYear": {

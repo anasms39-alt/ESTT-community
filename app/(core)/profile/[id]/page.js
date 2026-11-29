@@ -18,6 +18,7 @@ import { cn, resolveUidFromIdentifier } from '@/lib/utils';
 import { getAcademicProgression, getPromotionYear, getStudentProgram } from '@/lib/academicProgression';
 import { uploadToImgBB } from '@/lib/uploadUtils';
 import SettingsModal from '@/components/profile/SettingsModal';
+import ActivityCalendar from '@/components/profile/ActivityCalendar';
 
 export default function PublicProfilePage() {
     const { id } = useParams();
@@ -393,6 +394,8 @@ export default function PublicProfilePage() {
 
     const progression = getAcademicProgression(profile);
     const level = progression.yearLevel;
+    const isOwnProfile = currentUser?.uid === resolvedUid;
+    const showActivityCalendar = profile.showActivityCalendar !== false || isOwnProfile;
     const contributionsCount = Object.keys(profile?.contributions || {}).length;
     // isMentor is computed for potential future use
     const _isMentor = level === 2 && contributionsCount > 5;
@@ -906,7 +909,12 @@ export default function PublicProfilePage() {
                     {/* Right Column */}
                     <div className="lg:col-span-2 space-y-8">
 
-
+                        {showActivityCalendar && (
+                            <ActivityCalendar
+                                userId={resolvedUid}
+                                isPrivate={profile.showActivityCalendar === false}
+                            />
+                        )}
 
                         {/* Contributions (horizontal scroll) */}
                         <section>

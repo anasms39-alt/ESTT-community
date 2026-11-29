@@ -446,12 +446,37 @@ function AppearanceTab() {
     );
 }
 
-function NotificationsTab({ profile: _profile, resolvedUid, onClose }) {
+function NotificationsTab({ profile, resolvedUid, onClose }) {
     const { showSuccess, showError, showConfirm } = useDialog();
     const { signOut } = useAuth();
     const [exporting, setExporting] = useState(false);
     const [exportDone, setExportDone] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const [showActivityCalendar, setShowActivityCalendar] = useState(profile?.showActivityCalendar !== false);
+    const [savingActivityCalendar, setSavingActivityCalendar] = useState(false);
+
+    useEffect(() => {
+        setShowActivityCalendar(profile?.showActivityCalendar !== false);
+    }, [profile?.showActivityCalendar]);
+
+    const toggleActivityCalendar = async () => {
+        if (!resolvedUid || savingActivityCalendar) return;
+        const nextVisibility = !showActivityCalendar;
+        setShowActivityCalendar(nextVisibility);
+        setSavingActivityCalendar(true);
+        try {
+            await update(ref(db, `users/${resolvedUid}`), { showActivityCalendar: nextVisibility });
+            showSuccess(nextVisibility
+                ? 'Votre calendrier est visible sur votre profil.'
+                : 'Votre calendrier est masqué aux autres utilisateurs.');
+        } catch (error) {
+            console.error('[Settings] Failed to update activity calendar visibility:', error);
+            setShowActivityCalendar(!nextVisibility);
+            showError('Impossible de modifier la visibilité du calendrier.');
+        } finally {
+            setSavingActivityCalendar(false);
+        }
+    };
 
     const handleExportData = async () => {
         if (!resolvedUid || !auth?.currentUser) return false;
@@ -544,6 +569,37 @@ function NotificationsTab({ profile: _profile, resolvedUid, onClose }) {
 
     return (
         <div className="space-y-6">
+            <section>
+                <SectionHeader
+                    icon={Globe}
+                    title="Visibilité du profil"
+                    description="Choisissez les informations affichées aux autres utilisateurs."
+                />
+                <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
+                    <div>
+                        <p className="text-sm font-semibold text-foreground">Calendrier d&apos;activité</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                            {showActivityCalendar
+                                ? 'Visible sur votre profil public. Seul le nombre de visites par jour est partagé.'
+                                : 'Masqué aux autres utilisateurs. Vous pouvez toujours le voir sur votre profil.'}
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        role="switch"
+                        aria-checked={showActivityCalendar}
+                        aria-label="Afficher le calendrier d’activité sur mon profil public"
+                        disabled={savingActivityCalendar || !resolvedUid}
+                        onClick={toggleActivityCalendar}
+                        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${showActivityCalendar ? 'bg-primary' : 'bg-muted-foreground/30'}`}
+                    >
+                        <span className={`inline-block h-4 w-4 rounded-full bg-white transition-transform ${showActivityCalendar ? 'translate-x-6' : 'translate-x-1'}`} />
+                    </button>
+                </div>
+            </section>
+
+            <Divider />
+
             <section>
                 <SectionHeader
                     icon={BellRing}
