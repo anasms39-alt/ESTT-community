@@ -909,13 +909,6 @@ export default function PublicProfilePage() {
                     {/* Right Column */}
                     <div className="lg:col-span-2 space-y-8">
 
-                        {showActivityCalendar && (
-                            <ActivityCalendar
-                                userId={resolvedUid}
-                                isPrivate={profile.showActivityCalendar === false}
-                            />
-                        )}
-
                         {/* Contributions (horizontal scroll) */}
                         <section>
                             <div className="flex items-center justify-between mb-4">
@@ -1010,6 +1003,14 @@ export default function PublicProfilePage() {
                             </div>
                         </section>
 
+                        {showActivityCalendar && !isOwnProfile && (
+                            <ActivityCalendar
+                                userId={resolvedUid}
+                                yearLevel={level}
+                                isPrivate={profile.showActivityCalendar === false}
+                            />
+                        )}
+
                         {/* Tickets (own profile only) */}
                         {currentUser && currentUser.uid === resolvedUid && (
                             <section>
@@ -1041,6 +1042,14 @@ export default function PublicProfilePage() {
                                     )}
                                 </div>
                             </section>
+                        )}
+
+                        {showActivityCalendar && isOwnProfile && (
+                            <ActivityCalendar
+                                userId={resolvedUid}
+                                yearLevel={level}
+                                isPrivate={profile.showActivityCalendar === false}
+                            />
                         )}
                     </div>
                 </div>

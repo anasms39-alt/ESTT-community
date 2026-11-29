@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { CalendarDays, Loader2 } from 'lucide-react';
 import { db, ref, onValue } from '@/lib/firebase';
 
+const FIRST_ACTIVITY_YEAR = 2026;
+
 function getDateKey(date) {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -11,17 +13,15 @@ function getDateKey(date) {
     return `${year}-${month}-${day}`;
 }
 
-function getCalendarWeeks() {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const startDate = new Date(today);
-    startDate.setDate(startDate.getDate() - 364);
-    startDate.setDate(startDate.getDate() - startDate.getDay());
+function getCalendarWeeks(startDate, endDate) {
+    const firstGridDate = new Date(startDate);
+    firstGridDate.setDate(firstGridDate.getDate() - firstGridDate.getDay());
+    const lastGridDate = new Date(endDate);
+    lastGridDate.setDate(lastGridDate.getDate() + 6 - lastGridDate.getDay());
 
     const dates = [];
-    for (const date = new Date(startDate); date <= today; date.setDate(date.getDate() + 1)) {
-        dates.push(new Date(date));
+    for (const date = new Date(firstGridDate); date <= lastGridDate; date.setDate(date.getDate() + 1)) {
+        dates.push(date < startDate || date > endDate ? null : new Date(date));
     }
 
     const weeks = [];
@@ -39,14 +39,78 @@ function getActivityColor(count) {
     return 'bg-emerald-700 dark:bg-emerald-500';
 }
 
-export default function ActivityCalendar({ userId, isPrivate = false }) {
+function SemesterCalendar({ label, dateRange, weeks, activityByDate }) {
+    return (
+        <div className="mt-5">
+            <div className="flex items-center gap-2 mb-2">
+                <h3 className="text-xs font-bold text-foreground">{label}</h3>
+                <span className="text-[10px] text-muted-foreground">{dateRange}</span>
+            </div>
+            <div className="overflow-x-auto no-scrollbar">
+                <div className="w-max">
+                    <div className="flex gap-1 ml-8 mb-1" aria-hidden="true">
+                        {weeks.map((week, weekIndex) => {
+                            const monthDate = week.find((date) => date?.getDate() === 1) ||
+                                (weekIndex === 0 ? week.find(Boolean) : null);
+                            return (
+                                <span key={weekIndex} className="w-2.5 shrink-0 text-[9px] text-muted-foreground">
+                                    {monthDate?.toLocaleDateString('fr-FR', { month: 'short' })}
+                                </span>
+                            );
+                        })}
+                    </div>
+                    <div className="flex gap-2">
+                        <div className="flex flex-col gap-1 text-[9px] leading-[10px] text-muted-foreground" aria-hidden="true">
+                            {['Dim', '', 'Mar', '', 'Jeu', '', 'Sam'].map((day, index) => (
+                                <span key={index} className="h-2.5 w-6">{day}</span>
+                            ))}
+                        </div>
+                        <div className="flex gap-1" role="img" aria-label={`Calendrier des visites ${label}`}>
+                            {weeks.map((week, weekIndex) => (
+                                <div key={weekIndex} className="flex flex-col gap-1">
+                                    {week.map((date, dayIndex) => {
+                                        if (!date) {
+                                            return <span key={dayIndex} className="w-2.5 h-2.5" />;
+                                        }
+                                        const count = Number(activityByDate[getDateKey(date)]) || 0;
+                                        const dateLabel = date.toLocaleDateString('fr-FR', {
+                                            day: 'numeric',
+                                            month: 'long',
+                                            year: 'numeric',
+                                        });
+                                        return (
+                                            <span
+                                                key={getDateKey(date)}
+                                                title={`${count} visite${count !== 1 ? 's' : ''} le ${dateLabel}`}
+                                                className={`w-2.5 h-2.5 rounded-[2px] ${getActivityColor(count)}`}
+                                            />
+                                        );
+                                    })}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export default function ActivityCalendar({ userId, yearLevel = 1, isPrivate = false }) {
     const [activityByDate, setActivityByDate] = useState({});
-    const [weeks, setWeeks] = useState([]);
+    const [currentAcademicYear, setCurrentAcademicYear] = useState(FIRST_ACTIVITY_YEAR);
+    const [selectedAcademicYear, setSelectedAcademicYear] = useState(FIRST_ACTIVITY_YEAR);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
 
     useEffect(() => {
-        setWeeks(getCalendarWeeks());
+        const now = new Date();
+        const academicYear = Math.max(
+            FIRST_ACTIVITY_YEAR,
+            now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1
+        );
+        setCurrentAcademicYear(academicYear);
+        setSelectedAcademicYear(academicYear);
     }, []);
 
     useEffect(() => {
@@ -69,9 +133,22 @@ export default function ActivityCalendar({ userId, isPrivate = false }) {
         });
     }, [userId]);
 
-    const totalVisits = weeks.reduce((total, week) => (
-        total + week.reduce((weekTotal, date) => weekTotal + (Number(activityByDate[getDateKey(date)]) || 0), 0)
-    ), 0);
+    const academicYears = [];
+    for (let year = currentAcademicYear; year >= FIRST_ACTIVITY_YEAR; year -= 1) {
+        academicYears.push(year);
+    }
+
+    const firstSemesterStart = new Date(selectedAcademicYear, 8, 1);
+    const firstSemesterEnd = new Date(selectedAcademicYear + 1, 0, 31);
+    const secondSemesterStart = new Date(selectedAcademicYear + 1, 1, 1);
+    const secondSemesterEnd = new Date(selectedAcademicYear + 1, 6, 30);
+    const firstSemesterWeeks = getCalendarWeeks(firstSemesterStart, firstSemesterEnd);
+    const secondSemesterWeeks = getCalendarWeeks(secondSemesterStart, secondSemesterEnd);
+    const startKey = getDateKey(firstSemesterStart);
+    const endKey = getDateKey(secondSemesterEnd);
+    const totalVisits = Object.entries(activityByDate).reduce((total, [date, count]) => {
+        return date >= startKey && date <= endKey ? total + (Number(count) || 0) : total;
+    }, 0);
 
     return (
         <section className="min-w-0 border border-border rounded-xl p-5 bg-card">
@@ -80,12 +157,22 @@ export default function ActivityCalendar({ userId, isPrivate = false }) {
                     <CalendarDays className="w-4 h-4 text-primary shrink-0" />
                     <h2 className="text-base font-bold text-foreground">Activité</h2>
                 </div>
-                {!loading && !error && (
-                    <span className="text-xs text-muted-foreground text-right">
-                        {totalVisits} visite{totalVisits !== 1 ? 's' : ''} sur les 12 derniers mois
-                    </span>
-                )}
+                <select
+                    aria-label="Année universitaire"
+                    value={selectedAcademicYear}
+                    onChange={(event) => setSelectedAcademicYear(Number(event.target.value))}
+                    className="rounded-md border border-border bg-background px-2 py-1 text-xs font-medium text-foreground"
+                >
+                    {academicYears.map((year) => (
+                        <option key={year} value={year}>{year} / {year + 1}</option>
+                    ))}
+                </select>
             </div>
+            {!loading && !error && (
+                <p className="text-xs text-muted-foreground -mt-2 mb-3">
+                    {totalVisits} visite{totalVisits !== 1 ? 's' : ''} · 1 sept. {selectedAcademicYear} – 30 juil. {selectedAcademicYear + 1}
+                </p>
+            )}
 
             {isPrivate && (
                 <p className="text-xs text-muted-foreground mb-3">
@@ -101,57 +188,18 @@ export default function ActivityCalendar({ userId, isPrivate = false }) {
                 <p className="text-sm text-destructive py-3">Impossible de charger le calendrier d&apos;activité.</p>
             ) : (
                 <>
-                    <div className="overflow-x-auto pb-2">
-                        <div className="w-max">
-                            <div className="flex gap-1 ml-8 mb-1" aria-hidden="true">
-                                {weeks.map((week, weekIndex) => {
-                                    const monthDate = week.find((date) => date.getDate() === 1) ||
-                                        (weekIndex === 0 ? week[0] : null);
-                                    return (
-                                        <span key={getDateKey(week[0])} className="w-2.5 shrink-0 text-[9px] text-muted-foreground">
-                                            {monthDate?.toLocaleDateString('fr-FR', { month: 'short' })}
-                                        </span>
-                                    );
-                                })}
-                            </div>
-                            <div className="flex gap-2">
-                                <div className="flex flex-col gap-1 text-[9px] leading-[10px] text-muted-foreground" aria-hidden="true">
-                                    {['Dim', '', 'Mar', '', 'Jeu', '', 'Sam'].map((day, index) => (
-                                        <span key={index} className="h-2.5 w-6">{day}</span>
-                                    ))}
-                                </div>
-                                <div className="flex gap-1" role="img" aria-label="Calendrier des visites quotidiennes de l’année écoulée">
-                                    {weeks.map((week) => (
-                                        <div key={getDateKey(week[0])} className="flex flex-col gap-1">
-                                            {week.map((date) => {
-                                                const count = Number(activityByDate[getDateKey(date)]) || 0;
-                                                const dateLabel = date.toLocaleDateString('fr-FR', {
-                                                    day: 'numeric',
-                                                    month: 'long',
-                                                    year: 'numeric',
-                                                });
-                                                return (
-                                                    <span
-                                                        key={getDateKey(date)}
-                                                        title={`${count} visite${count !== 1 ? 's' : ''} le ${dateLabel}`}
-                                                        aria-label={`${count} visite${count !== 1 ? 's' : ''} le ${dateLabel}`}
-                                                        className={`w-2.5 h-2.5 rounded-[2px] ${getActivityColor(count)}`}
-                                                    />
-                                                );
-                                            })}
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex items-center justify-end gap-1.5 mt-2 text-[10px] text-muted-foreground">
-                        <span>Moins</span>
-                        {[0, 1, 3, 6, 10].map((count) => (
-                            <span key={count} className={`w-2.5 h-2.5 rounded-[2px] ${getActivityColor(count)}`} />
-                        ))}
-                        <span>Plus</span>
-                    </div>
+                    <SemesterCalendar
+                        label={yearLevel === 2 ? 'S3' : 'S1'}
+                        dateRange="1 sept. – 31 janv."
+                        weeks={firstSemesterWeeks}
+                        activityByDate={activityByDate}
+                    />
+                    <SemesterCalendar
+                        label={yearLevel === 2 ? 'S4' : 'S2'}
+                        dateRange="1 févr. – 30 juil."
+                        weeks={secondSemesterWeeks}
+                        activityByDate={activityByDate}
+                    />
                 </>
             )}
         </section>
