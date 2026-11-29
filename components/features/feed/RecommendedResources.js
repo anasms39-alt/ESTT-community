@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { db, ref, onValue } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { getAcademicProgression } from '@/lib/academicProgression';
-import { Loader2 } from 'lucide-react';
+import { Loader2, UsersRound } from 'lucide-react';
 import ResourceCard from '@/components/features/resources/ResourceCard';
 
 function resourceMatchesFiliereAndSemester(resource, filiere, semester) {
@@ -158,16 +158,21 @@ export default function RecommendedResources() {
                 </p>
             )}
             {resources.map((resource) => (
-                <div key={resource.id}>
-                    {resource.cohortVisitCount > 0 && (
-                        <div className="mb-2">
-                            <span className="inline-flex rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
-                                Vue dans votre promo {promotionYear} ({resource.cohortVisitCount} {resource.cohortVisitCount > 1 ? 'vues' : 'vue'})
-                            </span>
-                        </div>
-                    )}
-                    <ResourceCard resource={resource} showModule />
-                </div>
+                <ResourceCard
+                    key={resource.id}
+                    resource={resource}
+                    showModule
+                    footerLeft={resource.cohortVisitCount > 0 ? (
+                        <span
+                            className="inline-flex items-center gap-1 text-muted-foreground transition-colors hover:text-primary"
+                            title={`Vue dans votre promo ${promotionYear} (${resource.cohortVisitCount} ${resource.cohortVisitCount > 1 ? 'vues' : 'vue'})`}
+                            aria-label={`Vue dans votre promo ${promotionYear} (${resource.cohortVisitCount} ${resource.cohortVisitCount > 1 ? 'vues' : 'vue'})`}
+                        >
+                            <UsersRound className="h-4 w-4" />
+                            <span className="text-[11px] font-medium">{resource.cohortVisitCount}</span>
+                        </span>
+                    ) : null}
+                />
             ))}
         </>
     );

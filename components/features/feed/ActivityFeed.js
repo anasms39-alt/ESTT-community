@@ -11,7 +11,7 @@ function getResourceIdFromPath(path) {
     return match?.[1] || null;
 }
 
-export default function ActivityFeed() {
+export default function ActivityFeed({ limit = 3 }) {
     const { user } = useAuth();
     const [activities, setActivities] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -81,7 +81,8 @@ export default function ActivityFeed() {
                 }
             });
 
-            setActivities(resourceList.sort((a, b) => b.timestamp - a.timestamp).slice(0, 6));
+            const sortedActivities = resourceList.sort((a, b) => b.timestamp - a.timestamp);
+            setActivities(limit === null ? sortedActivities : sortedActivities.slice(0, limit));
             setLoading(false);
         };
 
@@ -114,7 +115,7 @@ export default function ActivityFeed() {
             unsubscribeResources();
             unsubscribePages();
         };
-    }, [user]);
+    }, [user, limit]);
 
     if (loading) return <div className="col-span-full py-20 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>;
     if (error) return <div className="col-span-full py-20 text-center text-destructive">Impossible de charger vos dernières ressources consultées.</div>;
