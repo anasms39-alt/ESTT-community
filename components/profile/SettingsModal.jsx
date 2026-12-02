@@ -20,7 +20,7 @@ import { uploadToImgBB } from '@/lib/uploadUtils';
 import { useDialog } from '@/context/DialogContext';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from 'next-themes';
-import { getPromotionYear } from '@/lib/academicProgression';
+import { getPromotionYear, getStudentProgram } from '@/lib/academicProgression';
 import { downloadAcademicCertificate } from '@/lib/academicCertificate';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
