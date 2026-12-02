@@ -580,7 +580,7 @@ function NotificationsTab({ profile, resolvedUid, onClose }) {
                         <p className="text-sm font-semibold text-foreground">Calendrier d&apos;activité</p>
                         <p className="text-xs text-muted-foreground mt-1">
                             {showActivityCalendar
-                                ? 'Visible sur votre profil public. Seul le nombre de visites par jour est partagé.'
+                                ? 'Visible sur votre profil public. Seul le nombre de ressources ouvertes par jour est partagé.'
                                 : 'Masqué aux autres utilisateurs. Vous pouvez toujours le voir sur votre profil.'}
                         </p>
                     </div>

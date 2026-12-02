@@ -65,7 +65,7 @@ function SemesterCalendar({ label, dateRange, weeks, activityByDate }) {
                                 <span key={index} className="h-2.5 w-6">{day}</span>
                             ))}
                         </div>
-                        <div className="flex gap-1" role="img" aria-label={`Calendrier des visites ${label}`}>
+                        <div className="flex gap-1" role="img" aria-label={`Calendrier des ouvertures de ressources ${label}`}>
                             {weeks.map((week, weekIndex) => (
                                 <div key={weekIndex} className="flex flex-col gap-1">
                                     {week.map((date, dayIndex) => {
@@ -81,7 +81,7 @@ function SemesterCalendar({ label, dateRange, weeks, activityByDate }) {
                                         return (
                                             <span
                                                 key={getDateKey(date)}
-                                                title={`${count} visite${count !== 1 ? 's' : ''} le ${dateLabel}`}
+                                                title={`${count} ouverture${count !== 1 ? 's' : ''} de ressource${count !== 1 ? 's' : ''} le ${dateLabel}`}
                                                 className={`w-2.5 h-2.5 rounded-[2px] ${getActivityColor(count)}`}
                                             />
                                         );
@@ -123,11 +123,11 @@ export default function ActivityCalendar({ userId, yearLevel = 1, isPrivate = fa
             return undefined;
         }
 
-        return onValue(ref(db, `activityCalendar/${userId}`), (snapshot) => {
+        return onValue(ref(db, `resourceActivityCalendar/${userId}`), (snapshot) => {
             setActivityByDate(snapshot.val() || {});
             setLoading(false);
         }, (loadError) => {
-            console.error('[ActivityCalendar] Failed to load visit counts:', loadError);
+            console.error('[ActivityCalendar] Failed to load resource-open counts:', loadError);
             setError(true);
             setLoading(false);
         });
@@ -146,7 +146,7 @@ export default function ActivityCalendar({ userId, yearLevel = 1, isPrivate = fa
     const secondSemesterWeeks = getCalendarWeeks(secondSemesterStart, secondSemesterEnd);
     const startKey = getDateKey(firstSemesterStart);
     const endKey = getDateKey(secondSemesterEnd);
-    const totalVisits = Object.entries(activityByDate).reduce((total, [date, count]) => {
+    const totalOpens = Object.entries(activityByDate).reduce((total, [date, count]) => {
         return date >= startKey && date <= endKey ? total + (Number(count) || 0) : total;
     }, 0);
 
@@ -170,7 +170,7 @@ export default function ActivityCalendar({ userId, yearLevel = 1, isPrivate = fa
             </div>
             {!loading && !error && (
                 <p className="text-xs text-muted-foreground -mt-2 mb-3">
-                    {totalVisits} visite{totalVisits !== 1 ? 's' : ''} · 1 sept. {selectedAcademicYear} – 30 juil. {selectedAcademicYear + 1}
+                    {totalOpens} ouverture{totalOpens !== 1 ? 's' : ''} de ressource{totalOpens !== 1 ? 's' : ''} · 1 sept. {selectedAcademicYear} – 30 juil. {selectedAcademicYear + 1}
                 </p>
             )}
 
