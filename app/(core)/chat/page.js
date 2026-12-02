@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { db, ref, onValue, push, set, serverTimestamp, update, query, limitToLast } from '@/lib/firebase';
+import { db, ref, get, onValue, push, set, serverTimestamp, update, query, limitToLast } from '@/lib/firebase';
 import ChatBubble from '@/components/features/chat/ChatBubble';
 import ChatInput from '@/components/features/chat/ChatInput';
 import ChatTermsDialog from '@/components/features/chat/ChatTermsDialog';

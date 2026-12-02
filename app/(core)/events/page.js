@@ -501,7 +501,6 @@ export default function EventsCalendarPage() {
 
     const clearFilters = () => {
         setFilterClub('all');
-        setFilterType('all');
         setFilterPaid('all');
         setSearch('');
     };

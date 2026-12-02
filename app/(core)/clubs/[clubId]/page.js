@@ -68,11 +68,11 @@ export default function ClubProfilePage() {
     }, [club, user]);
 
     useEffect(() => {
-        if (user && clubId) {
+        if (user && clubId && club) {
             fetchUserTickets();
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [user, clubId]);
+    }, [user, clubId, club]);
 
     // Carousel Autoplay
     useEffect(() => {
@@ -130,7 +130,7 @@ export default function ClubProfilePage() {
     };
 
     const fetchUserTickets = async () => {
-        if (!user || !db) return;
+        if (!user || !db || !club) return;
 
         try {
             const ticketsRef = ref(db, 'tickets');
@@ -141,7 +141,7 @@ export default function ClubProfilePage() {
                 const data = snap.val();
                 const tickets = Object.entries(data)
                     .map(([id, t]) => ({ id, ...t }))
-                    .filter(t => t.clubId === clubData.id)
+                    .filter(t => t.clubId === club.id)
                     .sort((a, b) => b.createdAt - a.createdAt);
                 setUserTickets(tickets);
             }

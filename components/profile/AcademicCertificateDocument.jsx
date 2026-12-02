@@ -165,7 +165,7 @@ export default function AcademicCertificateDocument({
                     <View style={styles.innerFrame} />
                     <View style={styles.content}>
                         <View style={styles.header}>
-                            <Image src={logoUrl} style={styles.logo} />
+                            <Image src={logoUrl} alt="Logo ESTT Community" style={styles.logo} />
                         </View>
 
                         <View style={styles.award}>
@@ -183,7 +183,7 @@ export default function AcademicCertificateDocument({
                         <View style={styles.footer}>
                             <View style={styles.signatures}>
                                 <View style={styles.signatory}>
-                                    <Image src={cofoundersSignatureUrl} style={styles.signature} />
+                                    <Image src={cofoundersSignatureUrl} alt="Signatures des co-fondateurs" style={styles.signature} />
                                     <Text style={styles.signatoryName}>Abdelhakim Sahifa · Wail Ktitu · Anas Basraoui</Text>
                                     <Text style={styles.signatoryRole}>Co-fondateurs de la plateforme</Text>
                                 </View>
