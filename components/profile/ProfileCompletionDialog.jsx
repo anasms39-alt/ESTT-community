@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { db, ref, update } from '@/lib/firebase';
 import { db as staticDb } from '@/lib/data';
+import { getProgramForFiliere } from '@/lib/academicProgression';
 import { useDialog } from '@/context/DialogContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,7 +40,7 @@ export default function ProfileCompletionDialog({ isOpen, user, profile }) {
             firstName: profile?.firstName || '',
             lastName: profile?.lastName || '',
             filiere: profile?.filiere && !profile.filiere.toLowerCase().includes('compl') ? profile.filiere : '',
-            startYear: profile?.startYear || '',
+            startYear: profile?.promotionYear || profile?.startYear || '',
         });
     }, [profile]);
 
@@ -57,8 +58,14 @@ export default function ProfileCompletionDialog({ isOpen, user, profile }) {
 
         setSaving(true);
         try {
+            const program = getProgramForFiliere(formData.filiere);
             await update(ref(db, `users/${user.uid}`), {
                 ...formData,
+                promotionYear: formData.startYear,
+                program,
+                ...(program === 'dut' && !profile?.dutPromotionYear
+                    ? { dutPromotionYear: formData.startYear }
+                    : {}),
                 updatedAt: Date.now(),
             });
         } catch (error) {
@@ -127,7 +134,7 @@ export default function ProfileCompletionDialog({ isOpen, user, profile }) {
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="completion-start-year">Année d&apos;entrée</Label>
+                        <Label htmlFor="completion-start-year">Année de promotion</Label>
                         <Input
                             id="completion-start-year"
                             type="number"

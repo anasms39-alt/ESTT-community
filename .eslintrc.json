@@ -4,6 +4,17 @@
     "next/typescript"
   ],
   "rules": {
+    "no-unused-vars": "off",
+    "no-unreachable": "error",
+    "no-unsafe-optional-chaining": "error",
+    "no-dupe-keys": "error",
+    "no-constant-condition": "error",
+    "no-debugger": "error",
+    "react/jsx-no-undef": "error",
+    "react-hooks/rules-of-hooks": "error",
+    "react-hooks/exhaustive-deps": "error",
+    "@typescript-eslint/no-explicit-any": "error",
+    "@typescript-eslint/no-non-null-assertion": "error",
     "@typescript-eslint/no-unused-vars": [
       "error",
       {
@@ -14,5 +25,19 @@
       }
     ],
     "@next/next/no-img-element": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["**/*.js", "**/*.jsx"],
+      "rules": {
+        "no-undef": "error"
+      }
+    },
+    {
+      "files": ["**/*.ts", "**/*.tsx"],
+      "rules": {
+        "no-undef": "off"
+      }
+    }
+  ]
 }

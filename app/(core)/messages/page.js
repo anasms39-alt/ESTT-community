@@ -7,7 +7,8 @@ import ChatTermsDialog from '@/components/features/chat/ChatTermsDialog';
 import { ArrowRight, Loader2, Search, MessageSquare, User, MoreVertical, Trash2 } from 'lucide-react';
 import { PeopleIcon } from '@primer/octicons-react';
 import Link from 'next/link';
-import { cn, getUserLevel } from '@/lib/utils';
+import { cn } from '@/lib/utils';
+import { getAcademicProgression } from '@/lib/academicProgression';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { getSharedKey, decryptText } from '@/lib/crypto';
@@ -33,8 +34,7 @@ export default function MessagesHub() {
 
     const chatFiliere = currentUserProfile?.filiere?.toLowerCase() || 'general';
     const chatFiliereAbbrev = { ia: 'AI', casi: 'CASI', insem: 'INSEM', idd: 'IDD' }[chatFiliere] || chatFiliere.toUpperCase();
-    const chatLevel = getUserLevel(currentUserProfile?.startYear);
-    const chatSemesterLabel = chatLevel === 1 ? 'S1/S2' : 'S3/S4';
+    const chatSemesterLabel = getAcademicProgression(currentUserProfile).semester;
 
     const lastNotifiedMsgIdsRef = useRef({});
     const profilesRef = useRef(profiles);

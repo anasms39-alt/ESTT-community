@@ -164,7 +164,9 @@ export const AuthProvider = ({ children }) => {
                     lastName: nameParts.slice(1).join(' ') || 'ESTT',
                     createdAt: Date.now(),
                     filiere: 'À compléter',
-                    startYear: new Date().getFullYear().toString()
+                    startYear: new Date().getFullYear().toString(),
+                    promotionYear: new Date().getFullYear().toString(),
+                    program: 'dut'
                 });
             } else {
                 const nextProfile = profileSnap.val();

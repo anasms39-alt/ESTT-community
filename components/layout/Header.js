@@ -34,7 +34,7 @@ export default function Header() {
     const [unreadDMCount, setUnreadDMCount] = useState(0);
     const [open, setOpen] = useState(false);
 
-    const level = getUserLevel(profile?.startYear);
+    const level = getUserLevel(profile);
     const contributionsCount = profile?.contributions ? Object.keys(profile.contributions).length : 0;
     const _isMentor = level === 2 && contributionsCount > 5;
     const isSubscribed = profile?.subscription?.expiresAt && profile.subscription.expiresAt > Date.now();
