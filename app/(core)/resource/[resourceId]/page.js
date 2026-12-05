@@ -737,7 +737,6 @@ export default function ResourcePage() {
     };
 
     const getAIResourceUrl = () => {
-        if (resource.type === 'video' || resource.type === 'link') return downloadUrl;
         return new URL(
             `/api/ai/resources/${encodeURIComponent(resourceId)}`,
             window.location.origin
@@ -748,13 +747,20 @@ export default function ResourcePage() {
         const aiResourceUrl = getAIResourceUrl();
         const resourceDetails = [
             resource.title && `Titre : ${resource.title}`,
+            resource.type && `Type de ressource : ${resource.type}`,
+            resource.docType && `Type de document : ${resource.docType}`,
+            (resource.fullModuleName || resource.module) && `Module : ${resource.fullModuleName || resource.module}`,
+            resource.semester && `Semestre : ${resource.semester}`,
+            resource.professor && `Professeur : ${resource.professor}`,
             resource.description && `Description : ${resource.description}`,
         ].filter(Boolean);
         const prompt = [
-            'Essaie d’ouvrir le lien, puis de télécharger et lire cette ressource. Si tu y parviens, confirme simplement que tu l’as lue et attends mon prochain prompt. N’invente pas son contenu.',
+            'Ouvre et lis la ressource avec l’URL API ci-dessous. Ne remplace pas cette URL par un lien de stockage direct.',
             ...resourceDetails,
-            `Lien direct vers le fichier : ${aiResourceUrl}`,
-            'Si tu ne peux pas accéder au fichier ou le lire depuis ce lien, indique-le clairement et affiche le lien exact dans un bloc de code pour que je puisse le copier. Demande-moi de copier le lien dans la barre d’adresse de mon navigateur, d’appuyer sur Entrée, de télécharger le fichier puis de le joindre dans cette conversation.',
+            `URL de la ressource : ${aiResourceUrl}`,
+            'Après lecture, réponds en français avec un bref aperçu indiquant la nature de la ressource, son module et son professeur s’ils sont fournis, son sujet principal et son nombre de pages si tu peux le déterminer. N’invente pas les informations absentes.',
+            'Puis demande-moi ce que je souhaite faire et propose 2 à 4 options adaptées au contenu, par exemple expliquer une notion, résumer le cours, créer une fiche de révision, lancer un quiz interactif ou résoudre des exercices. Ne propose que les options pertinentes pour cette ressource.',
+            'Si tu ne peux pas accéder à la ressource ou la lire, indique-le clairement et affiche exactement l’URL API ci-dessus dans un bloc de code. Demande-moi de copier cette URL dans la barre d’adresse de mon navigateur, d’appuyer sur Entrée, puis de télécharger le fichier et de le joindre dans cette conversation.',
         ].join('\n\n');
         const chatGptUrl = new URL('https://chatgpt.com/');
         chatGptUrl.searchParams.set('q', prompt);

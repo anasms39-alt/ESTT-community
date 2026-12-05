@@ -86,6 +86,10 @@ export async function GET(_request, { params }) {
             );
         }
 
+        if (resource.type === 'video' || resource.type === 'link') {
+            return NextResponse.redirect(parsedUrl, 302);
+        }
+
         return NextResponse.json({ error: 'Unsupported resource host' }, { status: 415 });
     } catch (error) {
         console.error('AI resource endpoint error:', error);
