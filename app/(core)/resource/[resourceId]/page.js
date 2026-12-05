@@ -756,7 +756,14 @@ export default function ResourcePage() {
             `Lien direct vers le fichier : ${aiResourceUrl}`,
             'Si tu ne peux pas accéder au fichier ou le lire depuis ce lien, indique-le clairement et affiche le lien exact dans un bloc de code pour que je puisse le copier. Demande-moi de copier le lien dans la barre d’adresse de mon navigateur, d’appuyer sur Entrée, de télécharger le fichier puis de le joindre dans cette conversation.',
         ].join('\n\n');
-        window.open(`https://chatgpt.com/?q=${encodeURIComponent(prompt)}`, '_blank');
+        const chatGptUrl = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
+        const chatGptWindow = window.open(chatGptUrl, '_blank');
+        if (chatGptWindow) {
+            chatGptWindow.opener = null;
+        } else {
+            showWarning('Les fenêtres pop-up sont bloquées. ChatGPT va s’ouvrir dans cet onglet.');
+            window.location.assign(chatGptUrl);
+        }
     };
 
     const handleCopyDownloadLink = async () => {
