@@ -5,9 +5,15 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { db, ref, update, increment } from '@/lib/firebase';
 import { pathToKey } from '@/lib/activityTracker';
+import { getAcademicProgression } from '@/lib/academicProgression';
 
 const IDLE_TIMEOUT_MS = 60 * 1000; // 60 seconds without interaction = idle
 const SYNC_INTERVAL_MS = 20 * 1000; // Sync to database every 20 seconds of active time
+
+function getResourceIdFromPath(path) {
+    const match = path?.match(/^\/(?:resource|resources)\/([^/?#]+)/);
+    return match?.[1] || null;
+}
 
 export default function ActivityTracker() {
     const { user, profile } = useAuth();
@@ -59,6 +65,7 @@ export default function ActivityTracker() {
         const now = Date.now();
 
         const updates = {};
+        let cohortVisitPath = null;
 
         if (secondsToFlush > 0) {
             updates[`userActivity/${currentUser.uid}/totalTime`] = increment(secondsToFlush);
@@ -90,6 +97,19 @@ export default function ActivityTracker() {
             updates[`pageActivity/${pageKey}/path`] = path;
             updates[`pageActivity/${pageKey}/visits`] = increment(1);
             updates[`pageActivity/${pageKey}/lastActive`] = now;
+
+            const resourceId = getResourceIdFromPath(path);
+            if (resourceId && /^\/resource\/[^/?#]+/.test(path)) {
+                const visitDate = new Date(now);
+                const visitDay = `${visitDate.getFullYear()}-${String(visitDate.getMonth() + 1).padStart(2, '0')}-${String(visitDate.getDate()).padStart(2, '0')}`;
+                updates[`resourceActivityCalendar/${currentUser.uid}/${visitDay}`] = increment(1);
+            }
+
+            const promotionYear = currentProfile?.promotionYear || currentProfile?.startYear;
+            if (resourceId && filiere && promotionYear) {
+                const { semester } = getAcademicProgression(currentProfile);
+                cohortVisitPath = `cohortResourceVisits/${filiere}/${promotionYear}/${semester}/${resourceId}`;
+            }
         }
 
         if (Object.keys(updates).length > 0) {
@@ -101,6 +121,17 @@ export default function ActivityTracker() {
                 if (secondsToFlush > 0) {
                     accumulatedSecondsRef.current += secondsToFlush;
                 }
+                return;
+            }
+        }
+
+        if (cohortVisitPath) {
+            try {
+                await update(ref(db), {
+                    [cohortVisitPath]: increment(1),
+                });
+            } catch (error) {
+                console.error('[ActivityTracker] Failed to record cohort resource visit:', error);
             }
         }
     };

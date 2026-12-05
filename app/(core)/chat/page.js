@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { db, ref, onValue, push, set, serverTimestamp, update, query, limitToLast } from '@/lib/firebase';
+import { db, ref, get, onValue, push, set, serverTimestamp, update, query, limitToLast } from '@/lib/firebase';
 import ChatBubble from '@/components/features/chat/ChatBubble';
 import ChatInput from '@/components/features/chat/ChatInput';
 import ChatTermsDialog from '@/components/features/chat/ChatTermsDialog';
@@ -10,8 +10,9 @@ import { Loader2, Lock, Menu, Bell, BellOff, User as UserIcon, LogOut, ArrowLeft
 import { PeopleIcon } from '@primer/octicons-react';
 import { useNotifications } from '@/context/NotificationContext';
 import { notifyMention as rawNotifyMention } from '@/lib/browserNotifications';
-import { cn, getUserLevel } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { db as staticData } from '@/lib/data';
+import { getAcademicProgression, getPromotionYear } from '@/lib/academicProgression';
 import { onDisconnect } from 'firebase/database';
 import { remove } from 'firebase/database';
 import { X } from 'lucide-react';
@@ -61,7 +62,7 @@ export default function DiscussionPage() {
 
     // Get room details based on user profile
     const filiere = profile?.filiere?.toLowerCase() || 'general';
-    const startYear = profile?.startYear || 'unknown';
+    const startYear = getPromotionYear(profile) || 'unknown';
     const roomId = `${filiere}_${startYear}`;
     const filiereName = staticData.fields.find(f => f.id === filiere)?.name || profile?.filiere || 'Général';
 
@@ -362,8 +363,8 @@ export default function DiscussionPage() {
     );
 
     const groupedMessages = groupMessagesByDate(messages);
-    const level = getUserLevel(profile?.startYear);
-    const semesterLabel = level === 1 ? 'S1/S2' : 'S3/S4';
+    const progression = getAcademicProgression(profile);
+    const semesterLabel = progression.semester;
 
     // Facepile logic
     const facepileLimit = 3;

@@ -1,3 +1,11 @@
+# [1.45.0](https://github.com/torchcoders/ESTT-community/compare/v1.44.0...v1.45.0) (2026-12-03)
+
+
+### Features
+
+* academic-progression-and-recommendations Merge PR [#63](https://github.com/torchcoders/ESTT-community/issues/63)  ([461efa4](https://github.com/torchcoders/ESTT-community/commit/461efa4c752b01b566d11fb43aa15b5b98d092f9))
+* add academic progression and personalized resources ([f39e0ae](https://github.com/torchcoders/ESTT-community/commit/f39e0ae1843474e12777c2764618737707e00b0c))
+
 # [1.44.0](https://github.com/torchcoders/ESTT-community/compare/v1.43.0...v1.44.0) (2026-11-25)
 
 

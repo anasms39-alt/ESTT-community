@@ -291,6 +291,39 @@
       }
     },
 
+    "activityCalendar": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || root.child('users').child($uid).child('showActivityCalendar').val() != false)",
+        ".write": "auth != null && auth.uid == $uid",
+        "$date": {
+          ".validate": "newData.isNumber() && newData.val() >= 1"
+        }
+      }
+    },
+
+    "resourceActivityCalendar": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || root.child('users').child($uid).child('showActivityCalendar').val() != false)",
+        ".write": "auth != null && auth.uid == $uid",
+        "$date": {
+          ".validate": "newData.isNumber() && newData.val() >= 1"
+        }
+      }
+    },
+
+    "cohortResourceVisits": {
+      "$filiere": {
+        "$promotionYear": {
+          "$semester": {
+            ".read": "auth != null && $filiere == root.child('users').child(auth.uid).child('filiere').val() && ($promotionYear == root.child('users').child(auth.uid).child('promotionYear').val() || $promotionYear == root.child('users').child(auth.uid).child('startYear').val())",
+            "$resourceId": {
+              ".write": "auth != null && $filiere == root.child('users').child(auth.uid).child('filiere').val() && ($promotionYear == root.child('users').child(auth.uid).child('promotionYear').val() || $promotionYear == root.child('users').child(auth.uid).child('startYear').val()) && root.child('resources').child($resourceId).exists() && newData.isNumber() && ((!data.exists() && newData.val() == 1) || (data.exists() && newData.val() == data.val() + 1))"
+            }
+          }
+        }
+      }
+    },
+
     "pageActivity": {
       ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'admin' || root.child('users').child(auth.uid).child('role').val() == 'moderator')",
       "$pageKey": {

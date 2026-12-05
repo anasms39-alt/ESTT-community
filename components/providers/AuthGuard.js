@@ -5,8 +5,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import ProfileCompletionDialog from '@/components/profile/ProfileCompletionDialog';
 import EmailVerificationPrompt from '@/components/profile/EmailVerificationPrompt';
+import AcademicProgressionPrompt from '@/components/profile/AcademicProgressionPrompt';
 
-const publicPaths = ['/', '/login', '/signup', '/verify-success', '/clubs'];
+const publicPaths = ['/', '/login', '/signup', '/verify-success', '/clubs', '/temp/academic-progression'];
 const emailVerificationPromptKey = (uid) => `estt-email-verification-prompt:${uid}`;
 
 export default function AuthGuard({ children }) {
@@ -15,11 +16,12 @@ export default function AuthGuard({ children }) {
     const { user, profile, loading } = useAuth();
     const [showEmailVerificationPrompt, setShowEmailVerificationPrompt] = useState(false);
     const isPublicPath = publicPaths.some((path) => path === '/' ? pathname === '/' : pathname === path || pathname.startsWith(`${path}/`));
+    const isAcademicProgressionTestPage = pathname === '/temp/academic-progression';
     const isRegisteredUser = user && !user.isAnonymous;
     const profileNeedsCompletion = isRegisteredUser && (!profile ||
         !profile.firstName?.trim() ||
         !profile.lastName?.trim() ||
-        !profile.startYear?.toString().trim() ||
+        !String(profile.promotionYear || profile.startYear || '').trim() ||
         !profile.filiere?.trim() ||
         profile.filiere.toLowerCase().includes('compl'));
 
@@ -57,6 +59,9 @@ export default function AuthGuard({ children }) {
                     user={user}
                     profile={profile}
                 />
+            )}
+            {isRegisteredUser && !profileNeedsCompletion && !isAcademicProgressionTestPage && (
+                <AcademicProgressionPrompt user={user} profile={profile} />
             )}
             {isRegisteredUser && profile?.verifiedEmail !== true && (
                 <EmailVerificationPrompt

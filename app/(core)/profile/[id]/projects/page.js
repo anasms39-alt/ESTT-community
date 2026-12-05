@@ -159,7 +159,7 @@ export default function ProfileProjectsPage() {
             <section className="border-b border-border bg-background/80 backdrop-blur">
                 <div className="container px-4 py-12 md:px-6 md:py-16">
                     <Button asChild variant="ghost" className="mb-6 rounded-full">
-                        <Link href={`/profile/${id}`}>
+                        <Link href={`/profile/${profileId}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Retour au profil
                         </Link>
