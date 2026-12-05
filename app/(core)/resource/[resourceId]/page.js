@@ -744,7 +744,7 @@ export default function ResourcePage() {
         ).toString();
     };
 
-    const handleOpenInChatGPT = () => {
+    const getChatGPTUrl = () => {
         const aiResourceUrl = getAIResourceUrl();
         const resourceDetails = [
             resource.title && `Titre : ${resource.title}`,
@@ -756,15 +756,19 @@ export default function ResourcePage() {
             `Lien direct vers le fichier : ${aiResourceUrl}`,
             'Si tu ne peux pas accéder au fichier ou le lire depuis ce lien, indique-le clairement et affiche le lien exact dans un bloc de code pour que je puisse le copier. Demande-moi de copier le lien dans la barre d’adresse de mon navigateur, d’appuyer sur Entrée, de télécharger le fichier puis de le joindre dans cette conversation.',
         ].join('\n\n');
-        const chatGptUrl = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
-        const chatGptWindow = window.open(chatGptUrl, '_blank');
-        if (chatGptWindow) {
-            chatGptWindow.opener = null;
-        } else {
-            showWarning('Les fenêtres pop-up sont bloquées. ChatGPT va s’ouvrir dans cet onglet.');
-            window.location.assign(chatGptUrl);
-        }
+        const chatGptUrl = new URL('https://chatgpt.com/');
+        chatGptUrl.searchParams.set('q', prompt);
+        return chatGptUrl.toString();
     };
+
+    const chatGptButtonContent = (
+        <>
+            <span className="flex items-center justify-center rounded-full bg-white p-1">
+                <Image src="/assets/images/chatgpt_logo.svg" alt="" width={16} height={16} />
+            </span>
+            Ouvrir dans ChatGPT
+        </>
+    );
 
     const handleCopyDownloadLink = async () => {
         const directDownloadUrl = getDirectDownloadUrl();
@@ -1216,11 +1220,17 @@ export default function ResourcePage() {
                             <Download className="w-4 h-4" />
                             Télécharger
                         </Button>
-                        <Button variant="outline" onClick={handleOpenInChatGPT} className="gap-2 flex-1 sm:flex-none bg-white text-black hover:bg-gray-100 dark:bg-white dark:text-black dark:hover:bg-gray-100" disabled={!downloadUrl}>
-                            <span className="flex items-center justify-center rounded-full bg-white p-1">
-                                <Image src="/assets/images/chatgpt_logo.svg" alt="" width={16} height={16} />
-                            </span>
-                            Ouvrir dans ChatGPT
+                        <Button
+                            asChild={Boolean(downloadUrl)}
+                            variant="outline"
+                            className="gap-2 flex-1 sm:flex-none bg-white text-black hover:bg-gray-100 dark:bg-white dark:text-black dark:hover:bg-gray-100"
+                            disabled={!downloadUrl}
+                        >
+                            {downloadUrl ? (
+                                <a href={getChatGPTUrl()} target="_blank" rel="noopener noreferrer">
+                                    {chatGptButtonContent}
+                                </a>
+                            ) : chatGptButtonContent}
                         </Button>
                     </CardFooter>
                 </Card>
