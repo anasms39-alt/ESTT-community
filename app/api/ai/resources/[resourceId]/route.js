@@ -15,9 +15,13 @@ function getInlineFileName(resource, fileUrl) {
 }
 
 function createFileResponse(buffer, contentType, fileName) {
-    const safeContentType = contentType?.toLowerCase().includes('text/html')
-        ? 'text/plain; charset=utf-8'
-        : (contentType || 'application/octet-stream');
+    const fileHeader = new TextDecoder().decode(new Uint8Array(buffer).subarray(0, 1024));
+    const isPdf = fileHeader.includes('%PDF-');
+    const safeContentType = isPdf
+        ? 'application/pdf'
+        : (contentType?.toLowerCase().includes('text/html')
+            ? 'text/plain; charset=utf-8'
+            : (contentType || 'application/octet-stream'));
     const encodedName = encodeURIComponent(fileName).replace(/'/g, '%27');
 
     return new NextResponse(buffer, {
