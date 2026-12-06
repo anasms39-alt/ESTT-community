@@ -2,6 +2,13 @@
   <img src="./public/estt-community-logo.png" alt="ESTT Community logo" width="150" />
 </p>
 
+<table align="center">
+  <tr>
+    <td align="center">
+      <img src="./public/slogan.png" alt="Partage tes ressources — aide tes camarades, gagne du temps" width="560" />
+    </td>
+  </tr>
+</table>
 
 <p align="center">
   A campus community platform for students of the École Supérieure de Technologie de Tétouan.
@@ -15,7 +22,11 @@
   <img src="./public/made-in-estt-badge.svg" alt="Made in ESTT" height="20" />
 </p>
 
+<p align="center">
 ESTT Community brings academic resources and student life together in one web app. Students can share course materials, discover clubs and events, chat with their community, and manage their campus profile.
+</p>
+
+
 
 ## What’s inside
 
