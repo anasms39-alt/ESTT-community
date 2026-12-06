@@ -231,6 +231,38 @@ export default function AdminActivity({ users = [] }) {
         }));
     }, [pageActivityMap, userActivityMap]);
 
+    const trackedFeatures = useMemo(() => {
+        const features = [
+            {
+                id: 'openWithChatGPT',
+                name: 'Ouvrir dans ChatGPT',
+                description: 'Ouvre une ressource directement dans ChatGPT.',
+            },
+        ];
+
+        return features.map((feature) => {
+            let totalUses = 0;
+            let campaignUses = 0;
+            let uniqueUsersCount = 0;
+            let lastUsed = null;
+
+            Object.values(userActivityMap).forEach((activity) => {
+                const usage = activity.features?.[feature.id];
+                const uses = Number(usage?.uses) || 0;
+                if (uses <= 0) return;
+
+                totalUses += uses;
+                campaignUses += Number(usage.campaignUses) || 0;
+                uniqueUsersCount += 1;
+                if (usage.lastUsed && (!lastUsed || usage.lastUsed > lastUsed)) {
+                    lastUsed = usage.lastUsed;
+                }
+            });
+
+            return { ...feature, totalUses, campaignUses, uniqueUsersCount, lastUsed };
+        });
+    }, [userActivityMap]);
+
     // High level KPIs
     const kpis = useMemo(() => {
         const totalPlatformSeconds = processedUsers.reduce((sum, u) => sum + u.totalTime, 0);
@@ -390,6 +422,49 @@ export default function AdminActivity({ users = [] }) {
         exportActivityReportCSV(processedUsers, processedPages);
     };
 
+    const handleExportFeatureCSV = (feature) => {
+        const quoteCSVValue = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+        const rows = [
+            ['User ID', 'Name', 'Email', 'Total uses', 'Campaign uses', 'Last used'],
+            ...Object.entries(userActivityMap)
+                .map(([uid, activity]) => {
+                    const usage = activity.features?.[feature.id];
+                    if (!(Number(usage?.uses) > 0)) return null;
+
+                    const profile = usersProfileMap[uid] || {};
+                    const name = `${profile.firstName || ''} ${profile.lastName || ''}`.trim() ||
+                        profile.displayName ||
+                        activity.displayName ||
+                        'Étudiant';
+                    const lastUsed = usage.lastUsed
+                        ? new Date(usage.lastUsed).toISOString()
+                        : '';
+
+                    return [
+                        uid,
+                        name,
+                        profile.email || activity.email || '',
+                        Number(usage.uses) || 0,
+                        Number(usage.campaignUses) || 0,
+                        lastUsed,
+                    ];
+                })
+                .filter(Boolean),
+        ];
+        const csvContent = '\uFEFF' + rows
+            .map((row) => row.map(quoteCSVValue).join(','))
+            .join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `estt-feature-${feature.id}-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    };
+
     return (
         <div className="space-y-8 animate-in fade-in duration-300">
             {/* Header with Title and Actions */}
@@ -532,6 +607,19 @@ export default function AdminActivity({ users = [] }) {
                 >
                     <Sparkles className="w-4 h-4" />
                     Insights Expérience Utilisateur
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => setActiveSubTab('features')}
+                    className={`pb-3 px-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
+                        activeSubTab === 'features'
+                            ? 'border-primary text-primary'
+                            : 'border-transparent text-muted-foreground hover:text-foreground'
+                    }`}
+                >
+                    <Layers className="w-4 h-4" />
+                    Fonctionnalités suivies ({trackedFeatures.length})
                 </button>
             </div>
 
@@ -961,6 +1049,59 @@ export default function AdminActivity({ users = [] }) {
                         </div>
                     </Card>
                 </div>
+            )}
+
+            {/* SUBTAB 4: FEATURE USAGE */}
+            {activeSubTab === 'features' && (
+                <Card className="border-border/80 shadow-sm overflow-hidden">
+                    <CardHeader>
+                        <CardTitle>Fonctionnalités suivies</CardTitle>
+                        <CardDescription>
+                            Nombre total d&apos;utilisations et nombre d&apos;utilisateurs distincts par fonctionnalité.
+                        </CardDescription>
+                    </CardHeader>
+                    <div className="overflow-x-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Fonctionnalité</TableHead>
+                                    <TableHead className="text-center">Utilisations</TableHead>
+                                    <TableHead className="text-center">Depuis une campagne</TableHead>
+                                    <TableHead className="text-center">Utilisateurs uniques</TableHead>
+                                    <TableHead className="text-right">Dernière utilisation</TableHead>
+                                    <TableHead className="text-right">Export</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {trackedFeatures.map((feature) => (
+                                    <TableRow key={feature.id}>
+                                        <TableCell>
+                                            <div className="font-semibold text-foreground">{feature.name}</div>
+                                            <div className="text-xs text-muted-foreground">{feature.description}</div>
+                                        </TableCell>
+                                        <TableCell className="text-center font-bold">{feature.totalUses}</TableCell>
+                                        <TableCell className="text-center font-bold">{feature.campaignUses}</TableCell>
+                                        <TableCell className="text-center font-bold">{feature.uniqueUsersCount}</TableCell>
+                                        <TableCell className="text-right text-xs text-muted-foreground">
+                                            {formatRelativeTime(feature.lastUsed)}
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                className="gap-2"
+                                                onClick={() => handleExportFeatureCSV(feature)}
+                                            >
+                                                <Download className="w-4 h-4" />
+                                                CSV
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </Card>
             )}
 
             {/* User Overview Dialog (Specific Student Analytics) */}
