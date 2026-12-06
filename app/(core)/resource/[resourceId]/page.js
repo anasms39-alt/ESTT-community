@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { db, ref, get, set, push, update, remove, runTransaction, onValue } from '@/lib/firebase';
+import { db, ref, get, set, push, update, remove, runTransaction, onValue, increment } from '@/lib/firebase';
 import { db as staticDb } from '@/lib/data';
 import { useAuth } from '@/context/AuthContext';
 import { useDialog } from '@/context/DialogContext';
@@ -767,6 +767,22 @@ export default function ResourcePage() {
         return chatGptUrl.toString();
     };
 
+    const trackChatGPTUse = () => {
+        if (!user || user.isAnonymous || !db) return;
+
+        const usageUpdate = {
+            uses: increment(1),
+            lastUsed: Date.now(),
+        };
+        if (new URLSearchParams(window.location.search).get('from') === 'campaign') {
+            usageUpdate.campaignUses = increment(1);
+        }
+
+        update(ref(db, `userActivity/${user.uid}/features/openWithChatGPT`), usageUpdate).catch((trackingError) => {
+            console.error('[ResourcePage] Failed to track ChatGPT usage:', trackingError);
+        });
+    };
+
     const chatGptButtonContent = (
         <>
             <span className="flex items-center justify-center rounded-full bg-white p-1">
@@ -1233,7 +1249,7 @@ export default function ResourcePage() {
                             disabled={!downloadUrl}
                         >
                             {downloadUrl ? (
-                                <a href={getChatGPTUrl()} target="_blank" rel="noopener noreferrer">
+                                <a href={getChatGPTUrl()} target="_blank" rel="noopener noreferrer" onClick={trackChatGPTUse}>
                                     {chatGptButtonContent}
                                 </a>
                             ) : chatGptButtonContent}
