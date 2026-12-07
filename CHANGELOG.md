@@ -1,3 +1,53 @@
+# [1.45.0](https://github.com/torchcoders/ESTT-community/compare/v1.44.0...v1.45.0) (2026-12-03)
+
+
+### Features
+
+* academic-progression-and-recommendations Merge PR [#63](https://github.com/torchcoders/ESTT-community/issues/63)  ([461efa4](https://github.com/torchcoders/ESTT-community/commit/461efa4c752b01b566d11fb43aa15b5b98d092f9))
+* add academic progression and personalized resources ([f39e0ae](https://github.com/torchcoders/ESTT-community/commit/f39e0ae1843474e12777c2764618737707e00b0c))
+
+# [1.44.0](https://github.com/torchcoders/ESTT-community/compare/v1.43.0...v1.44.0) (2026-11-25)
+
+
+### Features
+
+* improve resource module navigation ([9846fa9](https://github.com/torchcoders/ESTT-community/commit/9846fa98e1cfbfeaa41cb0cd41e8a46399bb3e68))
+* resource-module-navigation Merge PR[#62](https://github.com/torchcoders/ESTT-community/issues/62) ([e2ff132](https://github.com/torchcoders/ESTT-community/commit/e2ff13224abe2a766a68743026e85fa9f16beb3f))
+
+# [1.43.0](https://github.com/torchcoders/ESTT-community/compare/v1.42.0...v1.43.0) (2026-11-21)
+
+
+### Bug Fixes
+
+* resolve PDF cover preview issues ([9b78cf2](https://github.com/torchcoders/ESTT-community/commit/9b78cf2aea94d628187a6c4796d1b830eec20a12))
+
+
+### Features
+
+* add PDF cover image preview on resource cards in browse page ([9387f02](https://github.com/torchcoders/ESTT-community/commit/9387f021ae2581e7778f1f99bfc7777e64b2759b))
+* add user activity time tracking, admin analytics panel, and privacy update dialog ([4e43268](https://github.com/torchcoders/ESTT-community/commit/4e43268fc09db51c67b7de660aa49f8b6b23eb66))
+* apply PDF 16:9 cover image preview across all resource cards ([46a49fa](https://github.com/torchcoders/ESTT-community/commit/46a49fa8bedb603f62e4ff9bc6cef77af617b1ec))
+* ressouce-image-cover Merge PR[#59](https://github.com/torchcoders/ESTT-community/issues/59)  ([51dbe5c](https://github.com/torchcoders/ESTT-community/commit/51dbe5c5a73953abf5b7a1e8ca0f24b409f7e30b))
+
+# [1.42.0](https://github.com/torchcoders/ESTT-community/compare/v1.41.0...v1.42.0) (2026-11-21)
+
+
+### Features
+
+* add admin API routes, update auth flow, AdminUsers, service worker, and gitignore ([a628b1f](https://github.com/torchcoders/ESTT-community/commit/a628b1f82b0485a64d6b39427c1b7d07b2a2771d))
+
+# [1.41.0](https://github.com/torchcoders/ESTT-community/compare/v1.40.0...v1.41.0) (2026-10-24)
+
+
+### Bug Fixes
+
+* export club join responses to Excel ([e246beb](https://github.com/torchcoders/ESTT-community/commit/e246beb7f2be12946c941aa51394c44f1ff62fc5))
+
+
+### Features
+
+* export club responses to Excel ([6fc3b56](https://github.com/torchcoders/ESTT-community/commit/6fc3b562735548667790905dee5f7baa8a860ad5))
+
 # [1.40.0](https://github.com/torchcoders/ESTT-community/compare/v1.39.0...v1.40.0) (2026-10-21)
 
 
