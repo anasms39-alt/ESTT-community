@@ -1412,7 +1412,8 @@ export default function ClubAdminPage() {
                     <div className="flex flex-col md:flex-row gap-8">
                         {/* Sidebar / Navigation */}
                         <div className={cn(
-                            "fixed inset-y-0 left-0 z-50 w-64 bg-card border-r transform transition-transform duration-200 ease-in-out md:relative md:translate-x-0 md:bg-transparent md:border-none overflow-y-auto",
+                            "fixed inset-y-0 left-0 z-50 w-64 bg-card border-r transform transition-transform duration-200 ease-in-out overflow-y-auto",
+                            "md:sticky md:top-16 md:z-auto md:h-[calc(100vh-4rem)] md:w-64 md:translate-x-0 md:bg-transparent md:border-none md:shadow-none",
                             isSidebarOpen ? "translate-x-0" : "-translate-x-full"
                         )}>
                             <div className="p-4 md:p-0">
@@ -1472,7 +1473,7 @@ export default function ClubAdminPage() {
                         )}
 
                         {/* Main Content Area */}
-                        <div className="flex-1 min-w-0">
+                        <div className="flex-1 min-w-0 -mt-20 md:-mt-24">
                             <div className="md:hidden mb-4">
                                 <Button variant="outline" size="sm" onClick={() => setIsSidebarOpen(true)} className="gap-2">
                                     <Menu className="w-4 h-4" /> Menu de gestion
