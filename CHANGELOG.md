@@ -1,3 +1,12 @@
+## [1.46.1](https://github.com/torchcoders/ESTT-community/compare/v1.46.0...v1.46.1) (2026-12-06)
+
+# [1.46.0](https://github.com/torchcoders/ESTT-community/compare/v1.45.0...v1.46.0) (2026-12-06)
+
+
+### Features
+
+* Ouvrir dans ChatGPT ([d656775](https://github.com/torchcoders/ESTT-community/commit/d656775a1bc732870750250c062cf8447c3c64c0)), closes [#65](https://github.com/torchcoders/ESTT-community/issues/65)
+
 # [1.45.0](https://github.com/torchcoders/ESTT-community/compare/v1.44.0...v1.45.0) (2026-12-03)
 
 
