@@ -272,7 +272,7 @@ export default function ClubAdminPage() {
         });
 
         return () => unsubSettings();
-    }, [databaseClubId, club]); // Depend on club to get president email once loaded
+    }, [databaseClubId, club, clubId]); // Depend on club to get president email once loaded
 
     const handleSaveSettings = async (e) => {
         e.preventDefault();
